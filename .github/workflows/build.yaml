@@ -222,12 +222,26 @@ jobs:
             ${{ matrix.job.name }}/rustdesk-server-${{ matrix.job.os }}-${{ matrix.job.name }}${{ matrix.job.suffix }}.zip
             ${{ matrix.job.name }}/rustdesk-server-${{ matrix.job.os }}-${{ matrix.job.name }}${{ matrix.job.suffix }}.zip.sha256
             
+  # `secrets` is not available in a job-level `if`, so expose whether Docker Hub
+  # credentials exist as a job output the Docker jobs can test instead.
+  docker-enabled:
+    name: Docker credentials present
+    runs-on: ubuntu-22.04
+    outputs:
+      enabled: ${{ steps.chk.outputs.enabled }}
+    steps:
+      - id: chk
+        env:
+          DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+        run: |
+          if [ -n "$DOCKER_HUB_USERNAME" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "enabled=false" >> "$GITHUB_OUTPUT"; fi
+
   # docker build and push of single-arch images
   docker:
 
     name: Docker push - ${{ matrix.job.name }}
-    needs: build
-    if: ${{ secrets.DOCKER_HUB_USERNAME != '' }}
+    needs: [build, docker-enabled]
+    if: needs.docker-enabled.outputs.enabled == 'true'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -408,8 +422,8 @@ jobs:
   docker-classic:
 
     name: Docker push classic - ${{ matrix.job.name }}
-    needs: build
-    if: ${{ secrets.DOCKER_HUB_USERNAME != '' }}
+    needs: [build, docker-enabled]
+    if: needs.docker-enabled.outputs.enabled == 'true'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
