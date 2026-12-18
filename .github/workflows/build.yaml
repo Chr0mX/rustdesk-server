@@ -80,7 +80,11 @@ jobs:
             target/${{ matrix.job.target }}/release/rustdesk-utils
           if-no-files-found: error
 
+  # Windows is skipped for now: sqlx-macros' proc-macro DLL fails to load on the
+  # current runner/toolchain (os error 1114), which also blocked the release job.
+  # Remove `if: false` (and re-add the windows matrix entry in `release`) to re-enable.
   build-win:
+    if: false
     name: Build - windows
     runs-on: windows-2022
 
@@ -177,7 +181,6 @@ jobs:
     name: Github release
     needs:
       - build
-      - build-win
     permissions:
       contents: write
     runs-on: ubuntu-22.04
@@ -190,7 +193,6 @@ jobs:
           - { os: "linux", name: "armv7", suffix: "" }
           - { os: "linux", name: "i386", suffix: "" }
           #- { os: "linux", name: "amd64fb", suffix: "" }
-          - { os: "windows", name: "x86_64", suffix: "-unsigned" }
           
     steps:
 
