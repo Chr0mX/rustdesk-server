@@ -101,6 +101,12 @@ jobs:
           profile: minimal
           target: x86_64-pc-windows-msvc
 
+      # EXPERIMENT: the repo's .cargo/config.toml sets +crt-static for this target, which
+      # also reaches host proc-macros (sqlx-macros) and makes their DLLs fail to load.
+      - name: Drop crt-static config (experiment)
+        shell: pwsh
+        run: Remove-Item .cargo/config.toml
+
       - name: Build
         uses: actions-rs/cargo@v1
         with:
