@@ -67,7 +67,7 @@ reqwest = { git = "https://github.com/rustdesk-org/reqwest", features = ["blocki
 openssl = { version = "0.10", features = ["vendored"] }
 
 [build-dependencies]
-hbb_common = { path = "libs/hbb_common" }
+chrono = "0.4"
 
 [workspace]
 members = ["libs/hbb_common"]
